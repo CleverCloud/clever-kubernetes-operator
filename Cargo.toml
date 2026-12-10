@@ -12,7 +12,7 @@ members = [
 [workspace.package]
 version = "0.8.0"
 edition = "2024"
-rust-version = "1.91.0"
+rust-version = "1.95.0"
 authors = ["Florentin Dubois <florentin.dubois@clever-cloud.com>"]
 license-file = "LICENSE"
 repository = "https://github.com/CleverCloud/clever-kubernetes-operator"

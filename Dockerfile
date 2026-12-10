@@ -1,4 +1,4 @@
-FROM redhat/ubi9:9.8@sha256:46d19c10caf9888e8a01131283eaaf50c7f5d4eddab02cd92a66f8adf2e15407 AS builder
+FROM redhat/ubi9:9.9@sha256:737372cd5a3c4df27e642c932737787c1374241ba616b1dea5277e1a8264f252 AS builder
 
 WORKDIR /usr/src/clever-kubernetes-operator
 ADD crates crates
@@ -11,7 +11,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --verbo
     && export PATH="$HOME/.cargo/bin:$PATH" \
     && cargo build --release
 
-FROM redhat/ubi9:9.8@sha256:46d19c10caf9888e8a01131283eaaf50c7f5d4eddab02cd92a66f8adf2e15407
+FROM redhat/ubi9:9.9@sha256:737372cd5a3c4df27e642c932737787c1374241ba616b1dea5277e1a8264f252
 
 LABEL name="clever-kubernetes-operator" \
     maintainer="Florentin Dubois <florentin.dubois@clever-cloud.com>" \

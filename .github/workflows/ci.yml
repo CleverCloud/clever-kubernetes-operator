@@ -19,13 +19,17 @@ jobs:
       fail-fast: true
       matrix:
         rust:
-          - 1.91.0
+          - 1.95.0
           - stable
           - beta
           - nightly
+    # The rust-toolchain file would otherwise override the matrix toolchain
+    # installed below; RUSTUP_TOOLCHAIN takes precedence over that file.
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ matrix.rust }}
       - run: cargo build --verbose --all-features
@@ -38,10 +42,14 @@ jobs:
         # We do not need to build across all supported versions the minimum supported rust version is
         # enough. This check is here to detect conflict with the compiler feature flag.
         rust:
-          - 1.91.0
+          - 1.95.0
+    # The rust-toolchain file would otherwise override the matrix toolchain
+    # installed below; RUSTUP_TOOLCHAIN takes precedence over that file.
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ matrix.rust }}
       - run: cargo build --verbose --no-default-features
@@ -52,13 +60,17 @@ jobs:
       fail-fast: true
       matrix:
         rust:
-          - 1.91.0
+          - 1.95.0
           - stable
           - beta
           - nightly
+    # The rust-toolchain file would otherwise override the matrix toolchain
+    # installed below; RUSTUP_TOOLCHAIN takes precedence over that file.
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ matrix.rust }}
       - run: cargo install cargo-tarpaulin
@@ -67,33 +79,33 @@ jobs:
     name: Format source code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
-          # Match the repo's pinned rust-toolchain (1.91.0): that file takes
+          # Match the repo's pinned rust-toolchain (1.100.1): that file takes
           # precedence over the installed default, so rustfmt must be added to
-          # 1.91.0, not stable, or `cargo fmt` runs on a toolchain without it.
-          toolchain: 1.91.0
+          # 1.100.1, not stable, or `cargo fmt` runs on a toolchain without it.
+          toolchain: 1.100.1
           components: rustfmt
       - run: cargo fmt --verbose --all -- --check
   clippy:
     name: Lint source code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           # Same as the format job: clippy must be installed on the pinned
-          # 1.91.0 toolchain (rust-toolchain file wins over the default).
-          toolchain: 1.91.0
+          # 1.100.1 toolchain (rust-toolchain file wins over the default).
+          toolchain: 1.100.1
           components: clippy
       - run: cargo clippy --verbose --all-features -- -D warnings
   doc:
     name: Build documentation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
       - run: cargo doc --verbose
@@ -104,20 +116,20 @@ jobs:
     # registry credentials to PR-triggered runs. Only run on push to main (#150).
     if: ${{ github.event_name != 'pull_request' }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: 'true'
           platforms: linux/amd64,linux/arm64
           tags: clevercloud/clever-kubernetes-operator:${{ github.sha }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         if: ${{ github.ref == 'refs/heads/main' }}
         with:
           context: .
@@ -130,14 +142,14 @@ jobs:
     # Same as above: keep Docker Hub credentials off pull requests (#150).
     if: ${{ github.event_name != 'pull_request' }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: deployments/operator-lifecycle-manager/bundle-0.8.0
           push: 'true'
@@ -147,8 +159,8 @@ jobs:
     name: Kubernetes validate deployment scripts
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: piraces/kube-score-ga@8d395d46cc68e3445353dcacc16fb2b2ae263082 # v0.1.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: piraces/kube-score-ga@0eb83dcf2274cf7018257df01feb5d2f43f7cb59 # v0.1.3
         with:
           manifests-folders: 'deployments/kubernetes/v1.36.0/*.yaml'
   kubernetes-deployment:
@@ -158,7 +170,7 @@ jobs:
       - kubernetes-deployment-scripts-validation
       - docker-build-and-push
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: medyagh/setup-minikube@e9e035a86bbc3caea26a450bd4dbf9d0c453682e # v0.0.21
       - run: kubectl apply -f deployments/kubernetes/v1.36.0
   openshift-deployment:
@@ -169,9 +181,9 @@ jobs:
       - docker-build-and-push-openshift-manifest
       - docker-build-and-push
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: medyagh/setup-minikube@e9e035a86bbc3caea26a450bd4dbf9d0c453682e # v0.0.21
-      - run: curl -L -vvv https://github.com/operator-framework/operator-sdk/releases/download/v1.25.2/operator-sdk_linux_amd64 > /tmp/operator-sdk && chmod +x /tmp/operator-sdk
+      - run: curl -L -vvv https://github.com/operator-framework/operator-sdk/releases/download/v1.42.3/operator-sdk_linux_amd64 > /tmp/operator-sdk && chmod +x /tmp/operator-sdk
       - run: /tmp/operator-sdk olm install --verbose --timeout 30m
       - run: /tmp/operator-sdk run bundle --verbose --timeout 30m 'docker.io/clevercloud/clever-kubernetes-operator-manifest:${{ github.sha }}'
 ...
